@@ -3,6 +3,7 @@ from app.model import FakeNewsModel
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import accuracy_score
 from sklearn.metrics import classification_report
+from app.utils import log_time
 
 
 class FakeNewsService:
@@ -11,6 +12,7 @@ class FakeNewsService:
         self.model = FakeNewsModel()
         self.is_trained = False
 
+    @log_time
     def train(self, texts, labels):
         if not texts or not labels:
             raise ValueError("Empty dataset provided")

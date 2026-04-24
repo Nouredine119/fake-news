@@ -1,15 +1,13 @@
 from fastapi import FastAPI,HTTPException
-from app.services import FakeNewsService
-from app.dataset import DatasetBuilder
-from app.preprocessing import TextPreprocessor
 from pydantic import BaseModel
-from app.scraper import NewsScraper
 from fastapi.responses import HTMLResponse
 import os
 from fastapi.middleware.cors import CORSMiddleware
 import time
+from app.singleton import AppContainer
 
 
+container = AppContainer()
 
 app = FastAPI()
 
@@ -28,10 +26,10 @@ class NewsResponse(BaseModel):
     prediction: int
     label: str
 
-service = FakeNewsService()
-dataset = DatasetBuilder()
-scraper = NewsScraper()
-preprocessor = TextPreprocessor()
+service = container.service
+dataset = container.dataset
+scraper = container.scraper
+preprocessor = container.preprocessor
 
 # 🔥 Train on startup (MLOps style)
 @app.on_event("startup")
@@ -78,12 +76,26 @@ async def predict(body: TextInput):
 
 # ✅ Fixed URL endpoint as well
 @app.post("/predict-url")
-async def predict_url(request: dict):  # or use Pydantic model
+async def predict_url(request: dict):
     url = request.get("url")
     if not url:
         raise HTTPException(status_code=400, detail="URL required")
-    
+
+    t0 = time.perf_counter()
+
     html = await scraper.fetch(url)
     text = await scraper.parse(html)
+
     result = service.predict(text)
-    return result
+
+    elapsed_ms = (time.perf_counter() - t0) * 1000
+
+    features = preprocessor.extract_features_manual(text)
+
+    return {
+        "label": result["label"],
+        "prediction": result["prediction"],
+        "confidence": result["confidence"],
+        "processing_time_ms": round(elapsed_ms, 2),
+        "features": features,
+    }

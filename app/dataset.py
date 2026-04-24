@@ -1,9 +1,10 @@
 # app/dataset_builder.py
 import pandas as pd
-import numpy as np
+from app.utils import log_time
 
 class DatasetBuilder:
     
+    @log_time
     def load_welfake_dataset(self, path="data/WELFake_Dataset.csv"):
         """
         Load WELFake dataset - BEST OPTION
@@ -39,40 +40,3 @@ class DatasetBuilder:
         
         return texts, labels
     
-    def load_kaggle_dataset(self, fake_path="data/Fake.csv", true_path="data/True.csv"):
-        """
-        Load original Kaggle dataset (2016-2017)
-        Label: 0 = REAL, 1 = FAKE (in your original code)
-        """
-        print("📊 Loading original Kaggle dataset...")
-        fake_df = pd.read_csv(fake_path)
-        true_df = pd.read_csv(true_path)
-        
-        # Note: In your original: fake=1, real=0
-        fake_df["label"] = 1  # fake
-        true_df["label"] = 0  # real
-        
-        df = pd.concat([fake_df, true_df], ignore_index=True)
-        df = df[["text", "label"]]
-        df = df.dropna()
-        df = df.sample(frac=1).reset_index(drop=True)
-        
-        print(f"✅ Loaded {len(df)} articles ({df['label'].sum()} FAKE, {len(df)-df['label'].sum()} REAL)")
-        
-        texts = df["text"].astype(str).tolist()
-        labels = df["label"].tolist()
-        
-        return texts, labels
-    
-    def load_combined_dataset(self, use_welfake=True):
-        """
-        Load either WELFake or fallback to Kaggle
-        """
-        try:
-            if use_welfake:
-                return self.load_welfake_dataset()
-            else:
-                return self.load_kaggle_dataset()
-        except FileNotFoundError:
-            print("⚠️ WELFake dataset not found. Falling back to Kaggle dataset...")
-            return self.load_kaggle_dataset()
