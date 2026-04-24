@@ -12,3 +12,14 @@ class TextPreprocessor:
         text = re.sub(r"[^a-z\s]", " ", text)
         text = re.sub(r"\s+", " ", text)
         return text.strip()
+      
+      def extract_features_manual(self, text: str) -> dict:
+        """Extra hand-crafted features."""
+        exclamations = text.count("!")
+        caps_ratio = sum(1 for c in text if c.isupper()) / max(len(text), 1)
+        word_count = len(text.split())
+        return {
+            "exclamations": exclamations,
+            "caps_ratio": round(caps_ratio, 4),
+            "word_count": word_count,
+        }

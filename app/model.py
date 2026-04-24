@@ -15,7 +15,12 @@ class FakeNewsModel:
     def predict(self, text):
         X = self.vectorizer.transform([text])
         return self.model.predict(X)[0]
-
+    
+    def predict_proba(self, text):
+        """Return probability scores for both classes"""
+        X = self.vectorizer.transform([text])
+        return self.model.predict_proba(X)[0]
+    
     def save(self, path="model.pkl"):
         joblib.dump((self.model, self.vectorizer), path)
 

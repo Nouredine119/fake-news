@@ -54,10 +54,15 @@ class FakeNewsService:
 
         clean = self.preprocessor.clean(text)
         prediction = self.model.predict(clean)
+        proba = self.model.predict_proba(clean)
+        confidence = max(proba)
 
-        label = "REAL" if prediction == 1 else "FAKE"
+        # 🔹 SWAP THE LOGIC HERE: 
+        # In most datasets: 0 is REAL, 1 is FAKE
+        label = "REAL" if prediction == 0 else "FAKE"
 
         return {
             "prediction": int(prediction),
-            "label": label
+            "label": label,
+            "confidence":float(confidence)
         }
